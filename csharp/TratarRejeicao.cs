@@ -8,7 +8,7 @@ using System.Text.Json;
 var cStat = args.Length > 0 ? args[0] : "539";
 Console.WriteLine($"cStat {cStat}: {Rejeicoes.AcaoPara(cStat)}");
 
-var explicacao = await Rejeicoes.ExplicarAsync(cStat, Environment.GetEnvironmentVariable("REJEICAO_API_KEY"));
+var explicacao = await Rejeicoes.ExplicarAsync(cStat, Environment.GetEnvironmentVariable("REJEICAO_API_KEY") ?? "demo");
 if (explicacao is JsonElement e)
 {
     Console.WriteLine(e.GetProperty("mensagem_oficial").GetString());
@@ -35,7 +35,8 @@ static class Rejeicoes
         try
         {
             var r = await http.GetAsync($"https://app.rejeicaonfe.com.br/api/v1/rejeicoes/{Uri.EscapeDataString(cStat)}");
-            // 401 = chave inválida; 429 = limite mensal do plano. O emissor segue sem a explicação.
+            // Chave "demo" (padrão): pública, só 204, 225, 539 e 778, 60 req/h por IP. Sua chave: REJEICAO_API_KEY.
+            // 401 = chave inválida; 403 = código fora da demo; 429 = limite (demo por hora, plano por mês). O emissor segue sem a explicação.
             if (!r.IsSuccessStatusCode) return null;
 
             var corpo = await r.Content.ReadFromJsonAsync<JsonElement>();

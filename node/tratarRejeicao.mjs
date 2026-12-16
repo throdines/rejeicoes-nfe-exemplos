@@ -12,14 +12,15 @@ export function acaoParaCStat(cStat) {
 }
 
 // Explicação da rejeição (causas, passos, responsável, fonte). null sem chave ou em erro.
-export async function explicarRejeicao(cStat, apiKey = process.env.REJEICAO_API_KEY) {
+export async function explicarRejeicao(cStat, apiKey = process.env.REJEICAO_API_KEY || 'demo') {
   if (!apiKey) return null;
 
   const r = await fetch(
     `https://app.rejeicaonfe.com.br/api/v1/rejeicoes/${encodeURIComponent(cStat)}`,
     { headers: { 'X-API-Key': apiKey }, signal: AbortSignal.timeout(5000) },
   );
-  // 401 = chave inválida; 429 = limite mensal do plano. O emissor segue sem a explicação.
+  // Chave 'demo' (padrão): pública, só 204, 225, 539 e 778, 60 req/h por IP. Sua chave: REJEICAO_API_KEY.
+  // 401 = chave inválida; 403 = código fora da demo; 429 = limite (demo por hora, plano por mês). O emissor segue sem a explicação.
   if (!r.ok) return null;
 
   const { data } = await r.json();

@@ -1,5 +1,28 @@
 # Tratando rejeições 204, 539 e 225 da NF-e no seu emissor
 
+## Teste em 10 segundos
+
+Sem cadastro, com a chave pública `demo`:
+
+```bash
+curl -H "X-API-Key: demo" https://app.rejeicaonfe.com.br/api/v1/rejeicoes/204
+```
+
+A resposta traz a mensagem oficial, as causas, os passos de solução, o responsável e a fonte.
+A chave `demo` responde a 5 códigos de exemplo, até 60 requisições por hora por IP:
+
+| Código | Chamada |
+|---|---|
+| Rejeição 204 | `GET /api/v1/rejeicoes/204` |
+| Rejeição 225 | `GET /api/v1/rejeicoes/225` |
+| Rejeição 539 | `GET /api/v1/rejeicoes/539` |
+| Rejeição 778 | `GET /api/v1/rejeicoes/778` |
+| cClassTrib 000001 | `GET /api/v1/cclasstrib/000001` |
+
+Outro código com a `demo` devolve 403 com o link dos planos. Para usar com qualquer código, assine em
+https://app.rejeicaonfe.com.br/assinar/api?origem=github e troque `demo` pela sua chave
+(variável `REJEICAO_API_KEY` nos exemplos abaixo).
+
 Exemplos curtos (PHP, Node.js e C#) de como um emissor de NF-e/NFC-e pode reagir a três rejeições
 comuns da SEFAZ sem piorar o problema: reenviar às cegas, avançar a numeração ou abrir chamado
 sem saber de quem é a correção.
@@ -55,11 +78,26 @@ Os três exemplos fazem a mesma coisa:
 | [`node/`](node/tratarRejeicao.mjs) | Node.js 18+ (`fetch` nativo) |
 | [`csharp/`](csharp/TratarRejeicao.cs) | C# / .NET 6+ (`HttpClient`) |
 
-O passo 3 usa a API de rejeições do rejeicaonfe.com.br, que é paga (chave no cabeçalho `X-API-Key`).
-Ele é opcional: sem chave, os exemplos devolvem só a ação do passo 2. A mesma explicação pode ser
-lida de graça, sem API, em `https://rejeicaonfe.com.br/rejeicao/<cStat>/`.
+O passo 3 usa a API de rejeições do rejeicaonfe.com.br (chave no cabeçalho `X-API-Key`). Os exemplos
+usam a chave pública `demo` por padrão, que já responde a 204, 225 e 539:
+
+```bash
+php php/tratar_rejeicao.php 204
+node node/tratarRejeicao.mjs 539
+```
+
+Com a sua chave, defina a variável antes de rodar:
+
+```bash
+export REJEICAO_API_KEY=sua_chave
+```
+
+Se a API não responder (403 fora dos códigos da `demo`, 401 chave inválida, 429 limite), o exemplo
+devolve só a ação do passo 2. A mesma explicação pode ser lida de graça, sem API, em
+`https://rejeicaonfe.com.br/rejeicao/<cStat>/`.
 
 Sobre a API (endpoints, planos e limites): https://rejeicaonfe.com.br/api/?origem=github
+Assinar: https://app.rejeicaonfe.com.br/assinar/api?origem=github
 
 ## Licença
 MIT. Use, copie e adapte à vontade.

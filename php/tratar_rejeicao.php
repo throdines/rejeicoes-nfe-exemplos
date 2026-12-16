@@ -38,7 +38,8 @@ function explicarRejeicao(string $cStat, ?string $apiKey): ?array
     $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    // 401 = chave inválida; 429 = limite mensal do plano. O emissor segue sem a explicação.
+    // Chave 'demo' (padrão): pública, só 204, 225, 539 e 778, 60 req/h por IP. Sua chave: REJEICAO_API_KEY.
+    // 401 = chave inválida; 403 = código fora da demo; 429 = limite (demo por hora, plano por mês). O emissor segue sem a explicação.
     if ($status !== 200 || !is_string($corpo)) {
         return null;
     }
@@ -48,7 +49,7 @@ function explicarRejeicao(string $cStat, ?string $apiKey): ?array
 
 $cStat = $argv[1] ?? '539';
 $acao = AcaoRejeicao::paraCStat($cStat);
-$explicacao = explicarRejeicao($cStat, getenv('REJEICAO_API_KEY') ?: null);
+$explicacao = explicarRejeicao($cStat, getenv('REJEICAO_API_KEY') ?: 'demo');
 
 echo "cStat {$cStat}: {$acao->value}" . PHP_EOL;
 
