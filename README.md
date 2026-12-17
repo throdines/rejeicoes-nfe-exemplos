@@ -1,15 +1,28 @@
 # Tratando rejeições 204, 539 e 225 da NF-e no seu emissor
 
-## Teste em 10 segundos
+## 1. Crie sua chave grátis (100 consultas/mês, sem cartão)
 
-Sem cadastro, com a chave pública `demo`:
+https://app.rejeicaonfe.com.br/assinar/api?origem=github
+
+Só o e-mail. A chave aparece na tela e consulta qualquer rejeição da NF-e e qualquer cClassTrib,
+até 100 consultas por mês. Use-a no cabeçalho `X-API-Key`:
+
+```bash
+curl -H "X-API-Key: sua_chave" https://app.rejeicaonfe.com.br/api/v1/rejeicoes/204
+```
+
+A resposta traz a mensagem oficial, as causas, os passos de solução, o responsável e a fonte.
+Nos exemplos abaixo, defina `REJEICAO_API_KEY` com a sua chave.
+
+Precisa de mais consultas ou de validar XML: Básico R$ 29/mês ou Pro R$ 79/mês, na mesma página.
+
+## Alternativa: chave pública `demo`, sem cadastro
 
 ```bash
 curl -H "X-API-Key: demo" https://app.rejeicaonfe.com.br/api/v1/rejeicoes/204
 ```
 
-A resposta traz a mensagem oficial, as causas, os passos de solução, o responsável e a fonte.
-A chave `demo` responde a 5 códigos de exemplo, até 60 requisições por hora por IP:
+A chave `demo` responde só a 5 códigos de exemplo, até 60 requisições por hora por IP:
 
 | Código | Chamada |
 |---|---|
@@ -19,9 +32,7 @@ A chave `demo` responde a 5 códigos de exemplo, até 60 requisições por hora 
 | Rejeição 778 | `GET /api/v1/rejeicoes/778` |
 | cClassTrib 000001 | `GET /api/v1/cclasstrib/000001` |
 
-Outro código com a `demo` devolve 403 com o link dos planos. Para usar com qualquer código, assine em
-https://app.rejeicaonfe.com.br/assinar/api?origem=github e troque `demo` pela sua chave
-(variável `REJEICAO_API_KEY` nos exemplos abaixo).
+Outro código com a `demo` devolve 403. Para qualquer código, use a chave grátis do passo 1.
 
 Exemplos curtos (PHP, Node.js e C#) de como um emissor de NF-e/NFC-e pode reagir a três rejeições
 comuns da SEFAZ sem piorar o problema: reenviar às cegas, avançar a numeração ou abrir chamado
@@ -86,7 +97,7 @@ php php/tratar_rejeicao.php 204
 node node/tratarRejeicao.mjs 539
 ```
 
-Com a sua chave, defina a variável antes de rodar:
+Com a sua chave (a grátis serve), defina a variável antes de rodar:
 
 ```bash
 export REJEICAO_API_KEY=sua_chave
@@ -97,7 +108,7 @@ devolve só a ação do passo 2. A mesma explicação pode ser lida de graça, s
 `https://rejeicaonfe.com.br/rejeicao/<cStat>/`.
 
 Sobre a API (endpoints, planos e limites): https://rejeicaonfe.com.br/api/?origem=github
-Assinar: https://app.rejeicaonfe.com.br/assinar/api?origem=github
+Chave grátis ou plano pago: https://app.rejeicaonfe.com.br/assinar/api?origem=github
 
 ## Licença
 MIT. Use, copie e adapte à vontade.
